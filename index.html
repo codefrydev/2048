@@ -422,21 +422,21 @@
                         maxScore = Math.max(maxScore, expectiMax(newBoard, depth - 1, false));
                     }
                 }
-                return hasMoves ? maxScore : evaluateBoard(b);
+                // No moves left means the game is over, so this board is worth nothing
+                return hasMoves ? maxScore : 0;
             } else {
                 let emptyCells = getEmptyCells(b);
                 if (emptyCells.length === 0) return evaluateBoard(b);
 
+                // Average over every square the next tile could land in
                 let totalScore = 0;
-                let sampleCells = emptyCells.length > 6 ? emptyCells.sort(() => 0.5 - Math.random()).slice(0, 6) : emptyCells;
-
-                for (let cell of sampleCells) {
+                for (let cell of emptyCells) {
                     let b2 = cloneBoard(b); b2[cell.r][cell.c] = 2;
                     totalScore += 0.9 * expectiMax(b2, depth - 1, true);
                     let b4 = cloneBoard(b); b4[cell.r][cell.c] = 4;
                     totalScore += 0.1 * expectiMax(b4, depth - 1, true);
                 }
-                return totalScore / sampleCells.length;
+                return totalScore / emptyCells.length;
             }
         };
 
